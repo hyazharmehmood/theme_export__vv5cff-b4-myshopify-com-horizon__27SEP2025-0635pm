@@ -1,0 +1,335 @@
+{% liquid
+  assign az_media_modifier = 'az-media-with-text--' | append: section.settings.media_width
+  assign section_width = section.settings.section_width
+
+  if section.settings.extend_media and section.settings.section_width == 'page-width'
+    assign az_media_modifier = az_media_modifier | append: ' az-media-with-text--media-extend'
+  endif
+
+  if section.settings.media_position == 'right'
+    assign az_media_modifier = az_media_modifier | append: ' az-media-with-text--media-right'
+  endif
+
+  if section.settings.lock_design
+    assign section_width = 'full-width'
+    assign az_media_modifier = az_media_modifier | append: ' az-media-with-text--preset'
+  endif
+%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="section section--{{ section_width }} disable-section-top-offset az-media-with-text color-{{ section.settings.color_scheme }} spacing-style {{ az_media_modifier }}{% if section.settings.lock_design %} az-media-with-text--preset{% endif %}"
+  data-testid="az-media-with-text"
+  style="
+    {%- render 'spacing-style', settings: section.settings %}
+    {% render 'border-override', settings: section.settings %}
+    {% if section.settings.lock_design %}
+      --media-height: 60svh;
+      --media-height-mobile: 50svh;
+    {% else %}
+      --media-height: {{ section.settings.media_height }};
+      {%- case section.settings.media_height %}
+        {% when '50svh' %}
+          --media-height-mobile: 30svh;
+        {% when '60svh' %}
+          --media-height-mobile: 50svh;
+        {% when '80svh' %}
+          --media-height-mobile: 70svh;
+        {% when '100svh' %}
+          --media-height-mobile: 100svh;
+        {% else %}
+          --media-height-mobile: auto;
+      {% endcase -%}
+    {% endif %}
+
+    {% if section.settings.media_height != 'auto' %}
+     --section-preview-height: 600px;
+     {% endif %}
+  "
+  {% if request.visual_preview_mode %}
+    data-shopify-visual-preview
+  {% endif %}
+>
+  <div class="az-media-with-text__media media-block">
+    {% if section.settings.image != blank %}
+      {% assign img = section.settings.image %}
+      <div class="az-media-with-text__image-wrapper" style="aspect-ratio: {{ img.aspect_ratio }};">
+        {{ img | image_url: width: 2200 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 60vw, 100vw', class: 'az-media-with-text__image', widths: '400, 800, 1200, 1600, 2000, 2200' }}
+      </div>
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'az-media-with-text__placeholder' }}
+    {% endif %}
+  </div>
+
+  <div class="az-media-with-text__content az-align-{{ section.settings.vertical_align }} az-mobile-order-{{ section.settings.mobile_order }}">
+    <div class="az-media-with-text__inner" style="max-width: {% if section.settings.lock_design %}720px{% else %}{{ section.settings.content_max_width }}{% endif %};">
+      {% if section.settings.kicker != blank %}
+        <p class="az-kicker">{{ section.settings.kicker }}</p>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        <{{ section.settings.heading_tag }} class="az-heading" style="letter-spacing: {{ section.settings.heading_letter_spacing }};">{{ section.settings.heading }}</{{ section.settings.heading_tag }}>
+      {% endif %}
+      {% if section.settings.text != blank %}
+        <div class="az-richtext rte">{{ section.settings.text }}</div>
+      {% endif %}
+      {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+        <div class="az-actions">
+          <a class="az-btn az-btn--{{ section.settings.button_style }}" href="{{ section.settings.button_link }}"{% if section.settings.button_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ section.settings.button_label }}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .section--page-width {
+    &.az-media-with-text {
+      grid-template-areas: 'margin-left media margin-right' 'margin-left content margin-right';
+
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: var(--full-page-grid-margin)
+          calc((var(--full-page-grid-central-column-width) / 12) * 7)
+          calc((var(--full-page-grid-central-column-width) / 12) * 5) var(--full-page-grid-margin);
+
+        grid-template-areas: 'margin-left media content margin-right';
+      }
+    }
+
+    &.az-media-with-text--media-right {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: var(--full-page-grid-margin)
+          calc((var(--full-page-grid-central-column-width) / 12) * 5)
+          calc((var(--full-page-grid-central-column-width) / 12) * 7) var(--full-page-grid-margin);
+
+        grid-template-areas: 'margin-left content media margin-right';
+      }
+    }
+
+    &.az-media-with-text--medium {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: var(--full-page-grid-margin)
+          repeat(2, calc(var(--full-page-grid-central-column-width) / 2)) var(--full-page-grid-margin);
+      }
+    }
+
+    &.az-media-with-text--narrow.az-media-with-text--media-right {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: var(--full-page-grid-margin)
+          calc((var(--full-page-grid-central-column-width) / 3) * 2)
+          calc(var(--full-page-grid-central-column-width) / 3) var(--full-page-grid-margin);
+      }
+    }
+
+    &.az-media-with-text--narrow {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: var(--full-page-grid-margin)
+          calc(var(--full-page-grid-central-column-width) / 3)
+          calc((var(--full-page-grid-central-column-width) / 3) * 2) var(--full-page-grid-margin);
+      }
+    }
+  }
+
+  .section--full-width {
+    &.az-media-with-text--media-right {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: 2.5fr 3.5fr;
+        grid-template-areas: 'content media';
+      }
+    }
+
+    &.az-media-with-text--medium {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: 1fr 1fr;
+      }
+    }
+
+    &.az-media-with-text--narrow {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: 2fr 4fr;
+      }
+    }
+
+    &.az-media-with-text--narrow.az-media-with-text--media-right {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: 4fr 2fr;
+      }
+    }
+  }
+
+  .az-media-with-text.az-media-with-text--media-extend {
+    grid-template-columns: var(--az-grid-columns);
+    grid-template-areas: 'media media media' 'margin-left content margin-right';
+
+    @media screen and (min-width: 750px) {
+      grid-template-areas: 'media media content margin-right';
+    }
+  }
+
+  .az-media-with-text--media-extend.az-media-with-text--media-right {
+    @media screen and (min-width: 750px) {
+      grid-template-areas: 'margin-left content media media';
+    }
+  }
+
+  .az-media-with-text--media-right {
+    @media screen and (min-width: 750px) {
+      grid-template-areas: 'margin-left content media media';
+    }
+  }
+
+  .az-media-with-text {
+    --az-grid-columns: var(--full-page-grid-with-margins);
+    grid-template-columns: var(--az-grid-columns);
+    grid-template-areas: 'media media media' 'content content content';
+
+    @media screen and (min-width: 750px) {
+      --az-grid-columns: 3.5fr 2.5fr;
+      grid-template-areas: 'media content';
+    }
+
+    .media-block { grid-area: media; }
+    .az-media-with-text__content { grid-area: content; }
+
+    .az-media-with-text__content > .az-media-with-text__inner {
+      padding-inline: var(--page-margin);
+      padding-block: calc(2 * var(--page-margin));
+
+      @media screen and (min-width: 750px) { padding-block: var(--page-margin); }
+    }
+
+    &.section--page-width .az-media-with-text__content > .az-media-with-text__inner {
+      padding-inline: 0;
+
+      @media screen and (min-width: 750px) { padding-inline-start: var(--page-margin); }
+    }
+
+    &.section--page-width.az-media-with-text--media-right .az-media-with-text__content > .az-media-with-text__inner {
+      padding-inline-end: var(--page-margin);
+      padding-inline-start: 0;
+    }
+  }
+
+  /* Pixel-perfect preset: locks layout and spacing while keeping text/image dynamic */
+  .az-media-with-text--preset {
+    gap: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .az-media-with-text--preset {
+      --az-grid-columns: 3.5fr 2.5fr; /* image 60%, text 40% */
+    }
+  }
+
+  .az-media-with-text--preset .az-media-with-text__content > .az-media-with-text__inner {
+    padding-inline: 80px; /* space between image and text on desktop */
+    padding-block: 64px;
+  }
+
+  @media (max-width: 749px) {
+    .az-media-with-text--preset .az-media-with-text__content > .az-media-with-text__inner {
+      padding-inline: var(--page-margin);
+      padding-block: 40px;
+    }
+  }
+
+  /* Typography to match the design */
+  .az-kicker {
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin: 0 0 16px;
+    opacity: .8;
+  }
+
+  .az-heading {
+    margin: 0 0 20px;
+    font-size: clamp(34px, 4.8vw, 64px);
+    line-height: 1.1;
+    font-weight: 700;
+    color: currentColor;
+  }
+
+  .az-richtext { max-width: 72ch; margin-bottom: 28px; }
+
+  .az-btn { display: inline-block; padding: 16px 28px; border-radius: 4px; text-decoration: none; }
+  .az-btn--primary { background: #a8c9ad; color: #1a1a1a; }
+  .az-btn--secondary { background: transparent; color: currentColor; border: 1px solid currentColor; }
+  .az-btn--link { background: transparent; color: currentColor; text-decoration: underline; padding: 0; }
+
+  .az-media-with-text__image { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .az-media-with-text__image-wrapper { height: var(--media-height); max-height: var(--media-height); }
+  @media (max-width: 749px) { .az-media-with-text__image-wrapper { height: var(--media-height-mobile); max-height: var(--media-height-mobile); } }
+
+  /* Vertical alignment helpers */
+  .az-media-with-text__content.az-align-center { align-self: center; }
+  .az-media-with-text__content.az-align-start { align-self: start; }
+  .az-media-with-text__content.az-align-end { align-self: end; }
+
+  /* Mobile order control */
+  @media (max-width: 749px) {
+    .az-mobile-order-media-first { order: 0; }
+    .az-mobile-order-content-first { order: -1; }
+  }
+
+  .az-media-with-text[data-shopify-visual-preview] { --hero-min-height: 500px; min-height: 500px; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AZ • Media with text",
+  "disabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "checkbox", "id": "lock_design", "label": "Pixel-perfect preset (fixed layout & spacing)", "default": true },
+    { "type": "select", "id": "media_position", "label": "Media position", "options": [
+      {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}
+    ], "default": "right" },
+    { "type": "select", "id": "media_width", "label": "Media width", "options": [
+      {"value": "narrow", "label": "Narrow"}, {"value": "medium", "label": "Medium"}, {"value": "wide", "label": "Wide"}
+    ], "default": "wide" },
+    { "type": "select", "id": "media_height", "label": "Media height", "options": [
+      {"value": "auto", "label": "Auto"}, {"value": "50svh", "label": "Small"}, {"value": "60svh", "label": "Medium"}, {"value": "80svh", "label": "Large"}, {"value": "100svh", "label": "Full screen"}
+    ], "default": "80svh" },
+    { "type": "select", "id": "section_width", "label": "Section width", "options": [
+      {"value": "page-width", "label": "Page"}, {"value": "full-width", "label": "Full"}
+    ], "default": "full-width" },
+    { "type": "checkbox", "id": "extend_media", "label": "Extend media to screen edge", "default": true, "visible_if": "{{ section.settings.section_width == 'page-width' }}" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" },
+
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "kicker", "label": "Kicker (small label)", "default": "NIEUWE KLEUREN" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Onze grootste Hvid restock tot nu toe!" },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "options": [
+      {"value": "h1", "label": "H1"}, {"value": "h2", "label": "H2"}, {"value": "h3", "label": "H3"}
+    ], "default": "h1" },
+    { "type": "text", "id": "heading_letter_spacing", "label": "Heading letter spacing", "default": "0em" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Precis op tijd voor het winterseizoen introduceren we met de trots de nieuwste Hvid artikelen — waaronder de langverwachte Happy Booties en een reeks prachtige nieuwe kleuren...</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "BEKIJK HIER DE COLLECTIE" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "checkbox", "id": "button_new_tab", "label": "Open in new tab" },
+    { "type": "select", "id": "button_style", "label": "Button style", "options": [
+      {"value": "primary", "label": "Primary"}, {"value": "secondary", "label": "Secondary"}, {"value": "link", "label": "Link"}
+    ], "default": "primary" },
+    { "type": "select", "id": "vertical_align", "label": "Content vertical align", "options": [
+      {"value": "start", "label": "Top"}, {"value": "center", "label": "Middle"}, {"value": "end", "label": "Bottom"}
+    ], "default": "center" },
+    { "type": "select", "id": "mobile_order", "label": "Mobile content order", "options": [
+      {"value": "media-first", "label": "Image first"}, {"value": "content-first", "label": "Text first"}
+    ], "default": "content-first" },
+    { "type": "select", "id": "content_max_width", "label": "Content max width", "options": [
+      {"value": "560px", "label": "560px"}, {"value": "640px", "label": "640px"}, {"value": "720px", "label": "720px"}, {"value": "800px", "label": "800px"}
+    ], "default": "720px" },
+
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding-block-start", "label": "Top", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end", "label": "Bottom", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 }
+  ],
+  "presets": [
+    {
+      "name": "AZ • Media with text",
+      "category": "Storytelling"
+    }
+  ]
+}
+{% endschema %}
+
+

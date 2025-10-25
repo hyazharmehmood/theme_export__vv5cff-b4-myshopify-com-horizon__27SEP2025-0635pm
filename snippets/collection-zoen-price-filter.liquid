@@ -1,0 +1,267 @@
+{%- doc -%}
+  Price range filter with slider for Zoen collection page
+{%- enddoc -%}
+
+{%- liquid
+  assign min_value = filter.min_value.value | default: 0
+  assign max_value = filter.max_value.value | default: filter.range_max
+  assign range_max = filter.range_max
+  assign step = 100
+-%}
+
+<div class="collection-zoen-filter-section">
+  <details class="collection-zoen-filter-details" open>
+    <summary class="collection-zoen-filter-summary">
+      <span class="collection-zoen-filter-title">PRICE</span>
+      <svg class="collection-zoen-filter-arrow" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+        <path d="M6 9L2 5h8L6 9z"/>
+      </svg>
+    </summary>
+    
+    <div class="collection-zoen-filter-content">
+      <div class="collection-zoen-price-slider">
+        <div class="collection-zoen-price-slider__track">
+          <div 
+            class="collection-zoen-price-slider__range"
+            style="
+              left: {{ min_value | divided_by: range_max | times: 100 }}%;
+              width: {{ max_value | minus: min_value | divided_by: range_max | times: 100 }}%;
+            "
+          ></div>
+          <input 
+            type="range" 
+            class="collection-zoen-price-slider__input collection-zoen-price-slider__input--min"
+            name="filter.v.price.gte"
+            min="0"
+            max="{{ range_max }}"
+            value="{{ min_value }}"
+            step="{{ step }}"
+            data-price-min
+          >
+          <input 
+            type="range" 
+            class="collection-zoen-price-slider__input collection-zoen-price-slider__input--max"
+            name="filter.v.price.lte"
+            min="0"
+            max="{{ range_max }}"
+            value="{{ max_value }}"
+            step="{{ step }}"
+            data-price-max
+          >
+        </div>
+        
+        <div class="collection-zoen-price-inputs">
+          <div class="collection-zoen-price-input">
+            <label class="collection-zoen-price-input__label">Min</label>
+            <input 
+              type="number" 
+              class="collection-zoen-price-input__field"
+              value="{{ min_value | money_without_currency | remove: ',' }}"
+              data-price-input-min
+              min="0"
+              max="{{ range_max }}"
+            >
+          </div>
+          <div class="collection-zoen-price-input">
+            <label class="collection-zoen-price-input__label">Max</label>
+            <input 
+              type="number" 
+              class="collection-zoen-price-input__field"
+              value="{{ max_value | money_without_currency | remove: ',' }}"
+              data-price-input-max
+              min="0"
+              max="{{ range_max }}"
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+</div>
+
+{% stylesheet %}
+  .collection-zoen-filter-section {
+    margin-bottom: 24px;
+  }
+
+  .collection-zoen-filter-details {
+    border: 1px solid var(--zoen-border, #E0D5D2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .collection-zoen-filter-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: white;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--zoen-primary, #6E4E45);
+    transition: background 0.2s ease;
+  }
+
+  .collection-zoen-filter-summary:hover {
+    background: var(--zoen-bg, #FAF9F8);
+  }
+
+  .collection-zoen-filter-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .collection-zoen-filter-title {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .collection-zoen-filter-arrow {
+    transition: transform 0.2s ease;
+    color: var(--zoen-text-muted, #666);
+  }
+
+  .collection-zoen-filter-details[open] .collection-zoen-filter-arrow {
+    transform: rotate(180deg);
+  }
+
+  .collection-zoen-filter-content {
+    padding: 20px;
+    background: white;
+    border-top: 1px solid var(--zoen-border, #E0D5D2);
+  }
+
+  /* Price Slider */
+  .collection-zoen-price-slider {
+    position: relative;
+  }
+
+  .collection-zoen-price-slider__track {
+    position: relative;
+    height: 6px;
+    background: var(--zoen-border, #E0D5D2);
+    border-radius: 3px;
+    margin-bottom: 20px;
+  }
+
+  .collection-zoen-price-slider__range {
+    position: absolute;
+    height: 100%;
+    background: var(--zoen-primary, #6E4E45);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .collection-zoen-price-slider__input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .collection-zoen-price-slider__input::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--zoen-primary, #6E4E45);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    transition: transform 0.2s ease;
+  }
+
+  .collection-zoen-price-slider__input::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .collection-zoen-price-slider__input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--zoen-primary, #6E4E45);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  .collection-zoen-price-slider__input::-ms-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--zoen-primary, #6E4E45);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  .collection-zoen-price-slider__input--min {
+    z-index: 2;
+  }
+
+  .collection-zoen-price-slider__input--max {
+    z-index: 1;
+  }
+
+  .collection-zoen-price-slider__input--min::-webkit-slider-thumb {
+    z-index: 2;
+  }
+
+  .collection-zoen-price-slider__input--max::-webkit-slider-thumb {
+    z-index: 1;
+  }
+
+  /* Price Inputs */
+  .collection-zoen-price-inputs {
+    display: flex;
+    gap: 12px;
+  }
+
+  .collection-zoen-price-input {
+    flex: 1;
+  }
+
+  .collection-zoen-price-input__label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--zoen-text-muted, #666);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .collection-zoen-price-input__field {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--zoen-border, #E0D5D2);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--zoen-text, #2C2C2C);
+    background: white;
+    transition: border-color 0.2s ease;
+  }
+
+  .collection-zoen-price-input__field:focus {
+    outline: none;
+    border-color: var(--zoen-primary, #6E4E45);
+  }
+
+  .collection-zoen-price-input__field::-webkit-outer-spin-button,
+  .collection-zoen-price-input__field::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .collection-zoen-price-input__field[type=number] {
+    -moz-appearance: textfield;
+  }
+{% endstylesheet %}

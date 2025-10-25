@@ -1,0 +1,1010 @@
+{%- liquid
+  assign collection_1 = collections[section.settings.collection_1]
+  assign collection_2 = collections[section.settings.collection_2]
+  assign active_collection = collection_1
+  if collection_1 == blank and collection_2 != blank
+    assign active_collection = collection_2
+  endif
+-%}
+
+<div class="featured-collections-carousel" data-section-id="{{ section.id }}">
+  <div class="container">
+    <!-- Section Heading -->
+    <h2 class="section-heading">UITGELICHTE COLLECTIES</h2>
+    
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <button class="tab-button active" data-collection="collection_1" data-collection-id="{{ collection_1.id }}">
+        ONZE FAVORIETEN
+      </button>
+      <button class="tab-button" data-collection="collection_2" data-collection-id="{{ collection_2.id }}">
+        NEW IN
+      </button>
+    </div>
+    
+    <!-- Carousel Container -->
+    <div class="carousel-container">
+      <!-- Left Arrow -->
+      {% if section.settings.show_navigation_arrows %}
+        <button class="carousel-arrow carousel-arrow-left" aria-label="Previous products">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      {% endif %}
+      
+      <!-- Products Container -->
+      <div class="products-container">
+        <div class="products-track" data-track="collection_1">
+          {% if collection_1 != blank %}
+            {% for product in collection_1.products limit: 20 %}
+              <div class="product-card" data-product-id="{{ product.id }}">
+                <div class="product-image-container">
+                  {% if section.settings.show_progress_bar %}
+                    <div class="image-progress-bar">
+                      <div class="image-progress-segments" aria-hidden="true"></div>
+                    </div>
+                  {% endif %}
+                  {% if product.images.size > 0 %}
+                    {% for image in product.images limit: 10 %}
+                      <img 
+                        src="{{ image | image_url: width: 300 }}"
+                        alt="{{ image.alt | default: product.title }}"
+                        class="product-image {% if forloop.first %}active{% endif %}"
+                        loading="lazy"
+                        width="300"
+                        height="300"
+                      >
+                    {% endfor %}
+                  {% else %}
+                    <img 
+                      src="{{ 'no-image.svg' | asset_url }}"
+                      alt="{{ product.title }}"
+                      class="product-image active"
+                      loading="lazy"
+                      width="300"
+                      height="300"
+                    >
+                  {% endif %}
+                </div>
+                <div class="product-info">
+                  <h3 class="product-title">{{ product.title }}</h3>
+                  <div class="product-price">
+                    {% if product.compare_at_price > product.price %}
+                      <span class="price-compare">Van {{ product.compare_at_price | money }}</span>
+                    {% endif %}
+                    <span class="price-current">{{ product.price | money }}</span>
+                  </div>
+                  {% if product.available == false %}
+                    <div class="product-availability">Uitverkocht</div>
+                  {% elsif product.variants.size == 1 and product.variants.first.available == false %}
+                    <div class="product-availability">Uitverkocht</div>
+                  {% elsif product.variants.size > 1 %}
+                    <div class="product-availability">{{ product.variants.size }} VARIANTEN BESCHIKBAAR</div>
+                  {% else %}
+                    <div class="product-availability">1 KLEUR BESCHIKBAAR</div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+        
+        <div class="products-track" data-track="collection_2" style="display: none;">
+          {% if collection_2 != blank %}
+            {% for product in collection_2.products limit: 20 %}
+              <div class="product-card" data-product-id="{{ product.id }}">
+                <div class="product-image-container">
+                  {% if section.settings.show_progress_bar %}
+                    <div class="image-progress-bar">
+                      <div class="image-progress-segments" aria-hidden="true"></div>
+                    </div>
+                  {% endif %}
+                  {% if product.images.size > 0 %}
+                    {% for image in product.images limit: 10 %}
+                      <img 
+                        src="{{ image | image_url: width: 300 }}"
+                        alt="{{ image.alt | default: product.title }}"
+                        class="product-image {% if forloop.first %}active{% endif %}"
+                        loading="lazy"
+                        width="300"
+                        height="300"
+                      >
+                    {% endfor %}
+                  {% else %}
+                    <img 
+                      src="{{ 'no-image.svg' | asset_url }}"
+                      alt="{{ product.title }}"
+                      class="product-image active"
+                      loading="lazy"
+                      width="300"
+                      height="300"
+                    >
+                  {% endif %}
+                </div>
+                <div class="product-info">
+                  <h3 class="product-title">{{ product.title }}</h3>
+                  <div class="product-price">
+                    {% if product.compare_at_price > product.price %}
+                      <span class="price-compare">Van {{ product.compare_at_price | money }}</span>
+                    {% endif %}
+                    <span class="price-current">{{ product.price | money }}</span>
+                  </div>
+                  {% if product.available == false %}
+                    <div class="product-availability">Uitverkocht</div>
+                  {% elsif product.variants.size == 1 and product.variants.first.available == false %}
+                    <div class="product-availability">Uitverkocht</div>
+                  {% elsif product.variants.size > 1 %}
+                    <div class="product-availability">{{ product.variants.size }} VARIANTEN BESCHIKBAAR</div>
+                  {% else %}
+                    <div class="product-availability">1 KLEUR BESCHIKBAAR</div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Right Arrow -->
+      {% if section.settings.show_navigation_arrows %}
+        <button class="carousel-arrow carousel-arrow-right" aria-label="Next products">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .featured-collections-carousel {
+    padding: 60px 0;
+    background-color: #ffffff;
+    --heading-size: {{ section.settings.heading_size | default: 40 }}px;
+    --heading-color: {{ section.settings.heading_color | default: '#2c2c2c' }};
+    --title-size: {{ section.settings.title_size | default: 14 }}px;
+    --price-size: {{ section.settings.price_size | default: 16 }}px;
+    --image-height: {{ section.settings.image_height | default: 320 }}px;
+    --card-gap: {{ section.settings.card_gap | default: 20 }}px;
+    --cards-desktop: {{ section.settings.cards_desktop | default: 4 }};
+    --cards-tablet: {{ section.settings.cards_tablet | default: 3 }};
+    --cards-mobile: {{ section.settings.cards_mobile | default: 2 }};
+    --tab-button-bg: {{ section.settings.tab_button_bg | default: '#ffffff' }};
+    --tab-button-text: {{ section.settings.tab_button_text | default: '#2c2c2c' }};
+    --tab-button-active-bg: {{ section.settings.tab_button_active_bg | default: '#f5f5f5' }};
+    --tab-button-hover-bg: {{ section.settings.tab_button_hover_bg | default: '#f8f8f8' }};
+    --progress-segment-bg: {{ section.settings.progress_segment_bg | default: 'rgba(0, 0, 0, 0.15)' }};
+    --progress-fill-color: {{ section.settings.progress_fill_color | default: '#2c2c2c' }};
+  }
+  
+  .featured-collections-carousel .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  
+  .featured-collections-carousel .section-heading {
+    text-align: center;
+    font-size: var(--heading-size);
+    font-weight: 600;
+    color: var(--heading-color);
+    margin-bottom: 28px;
+    letter-spacing: 1px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .featured-collections-carousel .section-heading::after {
+    content: '';
+    display: block;
+    width: 56px;
+    height: 2px;
+    background: #e6e0dc;
+    margin: 14px auto 0;
+    border-radius: 2px;
+  }
+  
+  .featured-collections-carousel .tab-navigation {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  
+  /* Remove former divider under tabs; the heading now has one */
+  .featured-collections-carousel .tab-navigation::after { display: none; }
+  
+  .featured-collections-carousel .tab-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    background-color: transparent;
+    color: var(--tab-button-text);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  
+  .featured-collections-carousel .tab-button.active {
+    background-color: var(--tab-button-active_bg, var(--tab-button-active-bg));
+    color: var(--tab-button-text);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.06), 0 2px 10px rgba(0,0,0,0.04);
+  }
+  
+  .featured-collections-carousel .tab-button:hover:not(.active) {
+    background-color: var(--tab-button-hover_bg, var(--tab-button-hover-bg));
+  }
+  
+  .carousel-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--card-gap);
+    padding-top: 36px; /* room for top-positioned arrows */
+  }
+  
+  .carousel-arrow {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid #eee;
+    background-color: #ffffff;
+    color: #6f6f6f;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+    position: absolute;
+    top: 0;
+    transform: translateY(-50%);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 4px 14px rgba(0,0,0,0.06);
+    z-index: 2;
+  }
+  /* place slightly outside container edges like the mock */
+  .carousel-arrow-left { left: -24px; }
+  .carousel-arrow-right { right: -24px; }
+  
+  .carousel-arrow:hover {
+    background-color: #f7f7f7;
+    color: #333;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.06), 0 6px 18px rgba(0,0,0,0.08);
+  }
+  
+  .carousel-arrow:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .products-container {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .products-track {
+    display: flex;
+    gap: var(--card-gap);
+    transition: transform 0.5s ease;
+    width: 100%;
+  }
+  
+  .product-card {
+    flex: 0 0 calc((100% / var(--cards-desktop)) - (var(--card-gap) * (var(--cards-desktop) - 1) / var(--cards-desktop)));
+    background: #ffffff;
+    border-radius: 0;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(var(--image-height) + 126px);
+  }
+  
+  .product-card:hover {
+    transform: translateY(-2px);
+  }
+  
+  .product-image-container {
+    position: relative;
+    width: 100%;
+    height: var(--image-height);
+    overflow: hidden;
+    background-color: #f8f8f8;
+  }
+  
+  .image-progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background-color: transparent;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  
+  .image-progress-bar.active {
+    opacity: 1;
+  }
+
+  .product-card:hover .image-progress-bar {
+    opacity: 1;
+  }
+  
+  .image-progress-segments {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px;
+  }
+
+  .image-progress-segment {
+    flex: 1;
+    height: 3px;
+    background-color: var(--progress-segment-bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .image-progress-segment .fill {
+    height: 100%;
+    width: 0;
+    background-color: var(--progress-fill-color);
+    transition: width 0.1s linear;
+  }
+  
+  .image-progress-segment.active .fill {
+    width: 100%;
+    transition: width 3s linear;
+  }
+  
+  .product-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  
+  .product-image.active {
+    opacity: 1;
+  }
+  
+  .product-info {
+    padding: 20px 0 0 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .product-title {
+    font-size: var(--title-size);
+    font-weight: 400;
+    color: #2c2c2c;
+    margin: 0 0 10px 0;
+    line-height: 1.4;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  
+  .product-price {
+    margin-bottom: 8px;
+  }
+  
+  .price-compare {
+    font-size: 0.85rem;
+    color: #999;
+    text-decoration: line-through;
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 400;
+  }
+  
+  .price-current {
+    font-size: var(--price-size);
+    font-weight: 600;
+    color: #2c2c2c;
+  }
+  
+  .product-availability {
+    font-size: 0.8rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 400;
+    margin-top: auto;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    .product-card {
+      flex: 0 0 calc((100% / var(--cards-tablet)) - (var(--card-gap) * (var(--cards-tablet) - 1) / var(--cards-tablet)));
+      min-height: calc(var(--image-height) + 100px);
+    }
+    
+    .product-image-container {
+      height: calc(var(--image-height) - 40px);
+    }
+    
+    .image-progress-bar {
+      height: 4px;
+    }
+    
+    .image-progress-segment {
+      height: 2px;
+    }
+    
+    .image-progress-segments {
+      gap: 4px;
+      padding: 0 4px;
+    }
+    
+    .carousel-arrow { width: 42px; height: 42px; }
+    .carousel-arrow-left { left: -18px; }
+    .carousel-arrow-right { right: -18px; }
+  }
+  
+  @media (max-width: 768px) {
+    .featured-collections-carousel {
+      padding: 40px 0;
+    }
+    
+    .section-heading {
+      font-size: calc(var(--heading-size) * 0.8);
+      margin-bottom: 30px;
+    }
+    
+    .tab-navigation {
+      margin-bottom: 30px;
+    }
+    
+    .tab-button {
+      padding: 10px 20px;
+      font-size: 0.9rem;
+    }
+    
+    .product-card {
+      flex: 0 0 calc((100% / var(--cards-mobile)) - (var(--card-gap) * (var(--cards-mobile) - 1) / var(--cards-mobile)));
+      min-height: calc(var(--image-height) + 80px);
+    }
+    
+    .product-image-container {
+      height: calc(var(--image-height) - 60px);
+    }
+    
+    .image-progress-bar {
+      height: 3px;
+    }
+    
+    .image-progress-segment {
+      height: 1.5px;
+    }
+    
+    .image-progress-segments {
+      gap: 3px;
+      padding: 0 3px;
+    }
+    
+    .product-info {
+      padding: 16px 0 0 0;
+    }
+    
+    .product-title {
+      font-size: calc(var(--title-size) * 0.9);
+    }
+    
+    .price-current {
+      font-size: calc(var(--price-size) * 0.9);
+    }
+    
+    .carousel-arrow { width: 38px; height: 38px; }
+    .carousel-arrow-left { left: -14px; }
+    .carousel-arrow-right { right: -14px; }
+    
+    .carousel-container { gap: calc(var(--card-gap) * 0.75); padding-top: 32px; }
+  }
+  
+  @media (max-width: 480px) {
+    .featured-collections-carousel .container { padding: 0 15px; }
+    
+    .section-heading {
+      font-size: calc(var(--heading-size) * 0.7);
+    }
+    
+    .tab-button {
+      padding: 8px 16px;
+      font-size: 0.85rem;
+    }
+    
+    .product-card {
+      flex: 0 0 calc(100% - var(--card-gap));
+      min-height: calc(var(--image-height) + 60px);
+    }
+    
+    .product-image-container {
+      height: calc(var(--image-height) - 80px);
+    }
+    
+    .image-progress-bar {
+      height: 3px;
+    }
+    
+    .image-progress-segment {
+      height: 1.5px;
+    }
+    
+    .image-progress-segments {
+      gap: 2px;
+      padding: 0 2px;
+    }
+    
+    .product-info {
+      padding: 14px 0 0 0;
+    }
+    
+    .product-title {
+      font-size: calc(var(--title-size) * 0.8);
+    }
+    
+    .price-current {
+      font-size: calc(var(--price-size) * 0.8);
+    }
+    
+    .carousel-arrow { width: 34px; height: 34px; }
+    .carousel-arrow-left { left: -10px; }
+    .carousel-arrow-right { right: -10px; }
+    .carousel-container { padding-top: 28px; }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const sectionId = '{{ section.id }}';
+    const carousel = document.querySelector(`[data-section-id="${sectionId}"]`);
+    
+    if (!carousel) return;
+    
+    // Tab functionality
+    const tabButtons = carousel.querySelectorAll('.tab-button');
+    const productTracks = carousel.querySelectorAll('.products-track');
+    
+    tabButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const targetCollection = this.dataset.collection;
+        
+        // Update active tab
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Show/hide product tracks
+        productTracks.forEach(track => {
+          if (track.dataset.track === targetCollection) {
+            track.style.display = 'flex';
+          } else {
+            track.style.display = 'none';
+          }
+        });
+        
+        // Reset carousel position
+        resetCarouselPosition();
+      });
+    });
+    
+    // Carousel functionality
+    const leftArrow = carousel.querySelector('.carousel-arrow-left');
+    const rightArrow = carousel.querySelector('.carousel-arrow-right');
+    const showArrows = {{ section.settings.show_navigation_arrows | default: true }};
+    const showProgressBar = {{ section.settings.show_progress_bar | default: true }};
+    
+    let currentPosition = 0;
+    
+    const productsContainerEl = carousel.querySelector('.products-container');
+    
+    function getGapPx(trackEl) {
+      const style = getComputedStyle(trackEl);
+      const gapStr = style.columnGap || style.gap || '{{ section.settings.card_gap | default: 20 }}px';
+      const parsed = parseInt(gapStr, 10);
+      return isNaN(parsed) ? {{ section.settings.card_gap | default: 20 }} : parsed;
+    }
+    
+    function getCardWidthPx(trackEl) {
+      const firstCard = trackEl.querySelector('.product-card');
+      if (!firstCard) return 0;
+      return firstCard.offsetWidth;
+    }
+    
+    function getItemsPerView() {
+      const activeTrack = carousel.querySelector('.products-track:not([style*="display: none"])');
+      if (!activeTrack) return 1;
+      const containerWidth = productsContainerEl ? productsContainerEl.clientWidth : activeTrack.clientWidth;
+      const gap = getGapPx(activeTrack);
+      const cardWidth = getCardWidthPx(activeTrack);
+      if (!cardWidth) return 1;
+      // Include gap between items when estimating how many fit
+      const estimated = Math.floor((containerWidth + gap) / (cardWidth + gap));
+      return Math.max(1, estimated);
+    }
+    
+    function updateCarouselPosition() {
+      const activeTrack = carousel.querySelector('.products-track:not([style*="display: none"])');
+      if (!activeTrack) return;
+      
+      const gap = getGapPx(activeTrack);
+      const firstCard = activeTrack.querySelector('.product-card');
+      if (!firstCard) return;
+      const cardWidth = firstCard.offsetWidth + gap;
+      const translateX = -currentPosition * cardWidth;
+      activeTrack.style.transform = `translateX(${translateX}px)`;
+      
+      // Update arrow states
+      const itemsPerView = getItemsPerView();
+      const maxPosition = Math.max(0, activeTrack.children.length - itemsPerView);
+      if (showArrows && leftArrow) leftArrow.disabled = currentPosition <= 0;
+      if (showArrows && rightArrow) rightArrow.disabled = currentPosition >= maxPosition;
+    }
+    
+    function resetCarouselPosition() {
+      currentPosition = 0;
+      updateCarouselPosition();
+    }
+    
+    function scrollLeft() {
+      if (currentPosition > 0) {
+        currentPosition--;
+        updateCarouselPosition();
+      }
+    }
+    
+    function scrollRight() {
+      const activeTrack = carousel.querySelector('.products-track:not([style*="display: none"])');
+      if (!activeTrack) return;
+      
+      const itemsPerView = getItemsPerView();
+      const maxPosition = Math.max(0, activeTrack.children.length - itemsPerView);
+      if (currentPosition < maxPosition) {
+        currentPosition++;
+        updateCarouselPosition();
+      }
+    }
+    
+    if (showArrows && leftArrow) leftArrow.addEventListener('click', scrollLeft);
+    if (showArrows && rightArrow) rightArrow.addEventListener('click', scrollRight);
+    
+    // Image cycling and progress bar
+    const productCards = carousel.querySelectorAll('.product-card');
+    
+    productCards.forEach(card => {
+      const images = card.querySelectorAll('.product-image');
+      const progressBar = card.querySelector('.image-progress-bar');
+      const segmentsContainer = card.querySelector('.image-progress-segments');
+      
+      // Number of segments equals number of images (1 for no images, up to 10)
+      const imageCount = images.length > 0 ? images.length : 1;
+      const segmentCount = imageCount;
+      
+      // Create segments dynamically
+      if (showProgressBar && segmentsContainer) {
+        segmentsContainer.innerHTML = '';
+        for (let i = 0; i < segmentCount; i++) {
+          const segment = document.createElement('div');
+          segment.className = 'image-progress-segment';
+          const fill = document.createElement('div');
+          fill.className = 'fill';
+          segment.appendChild(fill);
+          segmentsContainer.appendChild(segment);
+        }
+      }
+      
+      let currentImageIndex = 0;
+      let activeSegmentIndex = 0;
+      let currentFillEl = null;
+      let onFillEnd = null;
+      
+      function resetSegments() {
+        if (!segmentsContainer) return;
+        const segments = segmentsContainer.querySelectorAll('.image-progress-segment');
+        segments.forEach(seg => {
+          seg.classList.remove('active');
+          const fill = seg.querySelector('.fill');
+          if (!fill) return;
+          // Remove previous transitionend if attached
+          if (fill === currentFillEl && onFillEnd) {
+            fill.removeEventListener('transitionend', onFillEnd);
+          }
+          fill.style.width = '0';
+        });
+        currentFillEl = null;
+      }
+      
+      function activateSegment(index) {
+        if (!segmentsContainer) return;
+        const segments = segmentsContainer.querySelectorAll('.image-progress-segment');
+        const seg = segments[index];
+        if (!seg) return;
+        segments.forEach(s => s.classList.remove('active'));
+        seg.classList.add('active');
+        const fill = seg.querySelector('.fill');
+        if (!fill) return;
+        // Ensure starting width is 0, then trigger transition to 100%
+        fill.style.width = '0';
+        // Clean old listener
+        if (currentFillEl && onFillEnd) {
+          currentFillEl.removeEventListener('transitionend', onFillEnd);
+        }
+        currentFillEl = fill;
+        onFillEnd = function(e) {
+          if (e.propertyName !== 'width') return;
+          // Move to next image and segment when 3s transition completes
+            if (images.length > 1) {
+              images[currentImageIndex].classList.remove('active');
+              currentImageIndex = (currentImageIndex + 1) % images.length;
+              images[currentImageIndex].classList.add('active');
+            }
+          const nextIndex = (activeSegmentIndex + 1) % segmentCount;
+          // If we've completed the last segment, reset all before starting over
+          if (nextIndex === 0) {
+            resetSegments();
+          } else {
+            // Clean up completed segment's fill for neatness
+            const completedFill = segmentsContainer.querySelectorAll('.image-progress-segment')[activeSegmentIndex]?.querySelector('.fill');
+            if (completedFill) completedFill.style.width = '0';
+          }
+          activeSegmentIndex = nextIndex;
+          activateSegment(activeSegmentIndex);
+        };
+        // Attach listener before triggering animation
+        fill.addEventListener('transitionend', onFillEnd);
+        // Use rAF to ensure the 0 width is applied before animating to 100%
+        requestAnimationFrame(() => {
+          // Trigger CSS transition defined in stylesheet (3s linear)
+          fill.style.width = '100%';
+        });
+      }
+      
+      function startHoverCycle() {
+        if (!showProgressBar || !segmentsContainer) return;
+        progressBar.classList.add('active');
+        // Sync active segment with current image
+        activeSegmentIndex = currentImageIndex % segmentCount;
+        resetSegments();
+        activateSegment(activeSegmentIndex);
+      }
+      
+      function stopHoverCycle() {
+        // Hide progress bar and reset segments
+        if (showProgressBar && progressBar) {
+          progressBar.classList.remove('active');
+        }
+        if (currentFillEl && onFillEnd) {
+          currentFillEl.removeEventListener('transitionend', onFillEnd);
+        }
+        resetSegments();
+        // Reset to first image
+        images.forEach((img, index) => {
+          img.classList.toggle('active', index === 0);
+        });
+        currentImageIndex = 0;
+        activeSegmentIndex = 0;
+      }
+      
+      card.addEventListener('mouseenter', startHoverCycle);
+      card.addEventListener('mouseleave', stopHoverCycle);
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+      // Recalculate after resize and slight delay to allow layout to settle
+      resetCarouselPosition();
+      setTimeout(resetCarouselPosition, 50);
+    });
+    
+    // Initialize carousel
+    updateCarouselPosition();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Az Featured Collections",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collections"
+    },
+    {
+      "type": "collection",
+      "id": "collection_1",
+      "label": "Collection 1 (ONZE FAVORIETEN)",
+      "info": "Select the first collection to display"
+    },
+    {
+      "type": "collection",
+      "id": "collection_2",
+      "label": "Collection 2 (NEW IN)",
+      "info": "Select the second collection to display"
+    },
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "range",
+      "id": "cards_desktop",
+      "label": "Cards per row (Desktop)",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "info": "Number of product cards to show per row on desktop"
+    },
+    {
+      "type": "range",
+      "id": "cards_tablet",
+      "label": "Cards per row (Tablet)",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "info": "Number of product cards to show per row on tablet"
+    },
+    {
+      "type": "range",
+      "id": "cards_mobile",
+      "label": "Cards per row (Mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2,
+      "info": "Number of product cards to show per row on mobile"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation_arrows",
+      "label": "Show navigation arrows",
+      "default": true,
+      "info": "Display left/right navigation arrows for the carousel"
+    },
+    {
+      "type": "header",
+      "content": "Card Styling"
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Image height (px)",
+      "min": 200,
+      "max": 500,
+      "step": 20,
+      "default": 320,
+      "info": "Height of product images in pixels"
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Card spacing (px)",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "default": 20,
+      "info": "Space between product cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_bar",
+      "label": "Show progress bar on hover",
+      "default": true,
+      "info": "Display segmented progress bar (one segment per image) when cycling through product images"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading font size (px)",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "default": 40,
+      "info": "Size of the section heading"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Product title font size (px)",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "default": 14,
+      "info": "Size of product titles"
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "Price font size (px)",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "default": 16,
+      "info": "Size of product prices"
+    },
+    {
+      "type": "header",
+      "content": "Tabs Colors"
+    },
+    {
+      "type": "color",
+      "id": "tab_button_bg",
+      "label": "Tab button background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "tab_button_text",
+      "label": "Tab button text color",
+      "default": "#2c2c2c"
+    },
+    {
+      "type": "color",
+      "id": "tab_button_active_bg",
+      "label": "Active tab background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "tab_button_hover_bg",
+      "label": "Tab hover background",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "header",
+      "content": "Progress Bar Colors"
+    },
+    {
+      "type": "color",
+      "id": "progress_segment_bg",
+      "label": "Progress segment background",
+      "default": "#000000",
+      "info": "Base will render with opacity 0.15"
+    },
+    {
+      "type": "color",
+      "id": "progress_fill_color",
+      "label": "Progress fill color",
+      "default": "#2c2c2c"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Az Featured Collections"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,281 @@
+{% comment %}
+  Collection AZ Zoen Guest Section
+  Custom collection page with Zoenvoorgust-inspired design
+  Features prominent filter tags at the top and uses existing product cards
+{% endcomment %}
+
+{%- liquid
+  assign products_per_page = section.settings.products_per_page | default: 24
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign filter_count = 0
+  for filter in collection.filters
+    assign filter_count = filter_count | plus: filter.active_values.size
+  endfor
+-%}
+
+<div class="collection-az-zoen-guest">
+  <!-- Top Bar with Filter Controls -->
+  <div class="collection-top-bar">
+    <div class="collection-top-bar__content">
+      <!-- Hide Filters Button -->
+      <button class="collection-filters-toggle" type="button" aria-label="Toggle filters">
+        <svg class="collection-filters-toggle__icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="collection-filters-toggle__text">Hide Filters</span>
+        {% if filter_count > 0 %}
+          <span class="collection-filters-toggle__count">({{ filter_count }})</span>
+        {% endif %}
+      </button>
+
+      <!-- Sort Dropdown -->
+      {% if section.settings.enable_sorting %}
+        <div class="collection-sort">
+          <label for="sort-by" class="collection-sort__label">Sort</label>
+          <select name="sort_by" id="sort-by" class="collection-sort__select">
+            <option value="manual" {% if sort_by == 'manual' %}selected{% endif %}>Featured</option>
+            <option value="best-selling" {% if sort_by == 'best-selling' %}selected{% endif %}>Best selling</option>
+            <option value="title-ascending" {% if sort_by == 'title-ascending' %}selected{% endif %}>Alphabetically, A-Z</option>
+            <option value="title-descending" {% if sort_by == 'title-descending' %}selected{% endif %}>Alphabetically, Z-A</option>
+            <option value="price-ascending" {% if sort_by == 'price-ascending' %}selected{% endif %}>Price, low to high</option>
+            <option value="price-descending" {% if sort_by == 'price-descending' %}selected{% endif %}>Price, high to low</option>
+            <option value="created-ascending" {% if sort_by == 'created-ascending' %}selected{% endif %}>Date, old to new</option>
+            <option value="created-descending" {% if sort_by == 'created-descending' %}selected{% endif %}>Date, new to old</option>
+          </select>
+        </div>
+      {% endif %}
+
+      <!-- Grid View Controls -->
+      {% if section.settings.enable_grid_views %}
+        <div class="collection-grid-controls">
+          <button class="collection-grid-btn" data-grid="2" aria-label="2 column grid" title="2 columns">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="5" stroke="currentColor" stroke-width="1"/>
+              <rect x="9" y="2" width="5" height="5" stroke="currentColor" stroke-width="1"/>
+              <rect x="2" y="9" width="5" height="5" stroke="currentColor" stroke-width="1"/>
+              <rect x="9" y="9" width="5" height="5" stroke="currentColor" stroke-width="1"/>
+            </svg>
+          </button>
+          <button class="collection-grid-btn active" data-grid="3" aria-label="3 column grid" title="3 columns">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1" y="1" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+              <rect x="6" y="1" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+              <rect x="11" y="1" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+              <rect x="1" y="6" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+              <rect x="6" y="6" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+              <rect x="11" y="6" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+              <rect x="1" y="11" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+              <rect x="6" y="11" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+              <rect x="11" y="11" width="4" height="4" stroke="currentColor" stroke-width="1"/>
+            </svg>
+          </button>
+          <button class="collection-grid-btn" data-grid="4" aria-label="4 column grid" title="4 columns">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="0.5" y="0.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="4.5" y="0.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="8.5" y="0.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="12.5" y="0.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="0.5" y="4.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="4.5" y="4.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="8.5" y="4.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="12.5" y="4.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="0.5" y="8.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="4.5" y="8.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="8.5" y="8.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="12.5" y="8.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="0.5" y="12.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="4.5" y="12.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="8.5" y="12.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+              <rect x="12.5" y="12.5" width="3" height="3" stroke="currentColor" stroke-width="1"/>
+            </svg>
+          </button>
+        </div>
+      {% endif %}
+
+      <!-- Product Count -->
+      <div class="collection-product-count">
+        {{ paginate.current_offset | plus: 1 }}-{{ paginate.current_offset | plus: collection.products.size }} of {{ collection.products_count }} products
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Filter Tags (Prominent Top Display) -->
+  {% if filter_count > 0 %}
+    <div class="collection-active-filters">
+      <button class="collection-clear-filters" type="button" onclick="clearAllFilters()">
+        Clear Filters
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M9 3L3 9M3 3l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      
+      {% for filter in collection.filters %}
+        {% for value in filter.active_values %}
+          <button class="collection-filter-tag" type="button" onclick="removeFilter('{{ filter.param_name }}', '{{ value.value | escape }}')">
+            {{ filter.label }}: {{ value.label }}
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M9 3L3 9M3 3l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <div class="collection-main">
+    <!-- Filters Sidebar -->
+    <div class="collection-filters" id="collection-filters">
+      <form class="collection-filters-form" id="collection-filters-form">
+        {% for filter in collection.filters %}
+          <div class="collection-filter-group">
+            <h3 class="collection-filter-group__title">
+              {{ filter.label }}
+              {% if filter.active_values.size > 0 %}
+                <span class="collection-filter-group__count">({{ filter.active_values.size }})</span>
+              {% endif %}
+            </h3>
+            
+            {% case filter.type %}
+              {% when 'boolean' or 'list' %}
+                <div class="collection-filter-options">
+                  {% for value in filter.values %}
+                    <label class="collection-filter-option">
+                      <input 
+                        type="checkbox" 
+                        name="{{ value.param_name }}" 
+                        value="{{ value.value | escape }}"
+                        {% if value.active %}checked{% endif %}
+                        onchange="this.form.submit()"
+                      >
+                      <span class="collection-filter-option__checkmark"></span>
+                      <span class="collection-filter-option__label">{{ value.label }}</span>
+                      {% if section.settings.show_filter_count %}
+                        <span class="collection-filter-option__count">({{ value.count }})</span>
+                      {% endif %}
+                    </label>
+                  {% endfor %}
+                </div>
+              
+              {% when 'price_range' %}
+                <div class="collection-filter-price">
+                  <div class="collection-filter-price__inputs">
+                    <input 
+                      type="number" 
+                      name="{{ filter.min_value.param_name }}" 
+                      value="{{ filter.min_value.value | money_without_currency | remove: '.00' }}"
+                      placeholder="From"
+                      class="collection-filter-price__input"
+                    >
+                    <span class="collection-filter-price__separator">-</span>
+                    <input 
+                      type="number" 
+                      name="{{ filter.max_value.param_name }}" 
+                      value="{{ filter.max_value.value | money_without_currency | remove: '.00' }}"
+                      placeholder="To"
+                      class="collection-filter-price__input"
+                    >
+                  </div>
+                  <button type="submit" class="collection-filter-price__button">Apply</button>
+                </div>
+            {% endcase %}
+          </div>
+        {% endfor %}
+      </form>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="collection-products" id="collection-products">
+      {% if collection.products.size > 0 %}
+        <div class="collection-products-grid" id="products-grid">
+          {% for product in collection.products %}
+            <div class="collection-product-card">
+              {% render 'product-card', product: product %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="collection-empty">
+          <h2>No products found</h2>
+          <p>Try adjusting your filters or search terms.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  {% if paginate.pages > 1 %}
+    <div class="collection-pagination">
+      {% render 'pagination', paginate: paginate %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- Include CSS and JS -->
+{{ 'collection-az-zoen-guest.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'collection-az-zoen-guest.js' | asset_url }}" defer></script>
+
+<script>
+  // Clear all filters function
+  function clearAllFilters() {
+    const form = document.getElementById('collection-filters-form');
+    const inputs = form.querySelectorAll('input[type="checkbox"]:checked, input[type="number"]');
+    inputs.forEach(input => {
+      if (input.type === 'checkbox') {
+        input.checked = false;
+      } else {
+        input.value = '';
+      }
+    });
+    form.submit();
+  }
+
+  // Remove specific filter
+  function removeFilter(paramName, value) {
+    const form = document.getElementById('collection-filters-form');
+    const input = form.querySelector(`input[name="${paramName}"][value="${value}"]`);
+    if (input) {
+      input.checked = false;
+      form.submit();
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Collection AZ Zoen Guest",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collection Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filter_count",
+      "label": "Show filter count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sorting",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_grid_views",
+      "label": "Enable grid view options",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 12,
+      "max": 48,
+      "step": 12,
+      "default": 24
+    }
+  ]
+}
+{% endschema %}

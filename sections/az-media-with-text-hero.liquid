@@ -1,0 +1,259 @@
+{% liquid
+  assign az_media_modifier = 'az-media-with-text-hero--wide'
+  assign section_width = section.settings.section_width
+
+  if section.settings.media_position == 'right'
+    assign az_media_modifier = az_media_modifier | append: ' az-media-with-text-hero--media-right'
+  endif
+%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="section section--{{ section_width }} disable-section-top-offset az-media-with-text-hero color-{{ section.settings.color_scheme }} spacing-style {{ az_media_modifier }}"
+  data-testid="az-media-with-text-hero"
+  style="
+    {%- render 'spacing-style', settings: section.settings %}
+    {% render 'border-override', settings: section.settings %}
+    --media-height: 60svh;
+    --media-height-mobile: 50svh;
+    --az-btn-bg: {{ section.settings.button_bg }};
+    --az-btn-text: {{ section.settings.button_text }};
+  "
+  {% if request.visual_preview_mode %}
+    data-shopify-visual-preview
+  {% endif %}
+>
+  <div class="az-media-with-text-hero__media media-block">
+    {% if section.settings.image != blank %}
+      {% assign img = section.settings.image %}
+      <div class="az-media-with-text-hero__image-wrapper" style="aspect-ratio: {{ img.aspect_ratio }};">
+        {{ img | image_url: width: 2200 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 60vw, 100vw', class: 'az-media-with-text-hero__image', widths: '400, 800, 1200, 1600, 2000, 2200' }}
+      </div>
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'az-media-with-text-hero__placeholder' }}
+    {% endif %}
+  </div>
+
+  <div class="az-media-with-text-hero__content az-align-{{ section.settings.vertical_align }} az-mobile-order-{{ section.settings.mobile_order }}">
+    <div class="az-media-with-text-hero__inner">
+      {% if section.settings.kicker != blank %}
+        <p class="az-hero-kicker">{{ section.settings.kicker }}</p>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        <{{ section.settings.heading_tag }} class="az-hero-heading">{{ section.settings.heading }}</{{ section.settings.heading_tag }}>
+      {% endif %}
+      {% if section.settings.text != blank %}
+        <div class="az-hero-richtext rte">{{ section.settings.text }}</div>
+      {% endif %}
+      {% if section.settings.button_label != blank %}
+        <div class="az-hero-actions">
+          {% assign btn_href = section.settings.button_link | default: '#' %}
+          <a
+            class="az-hero-btn{% if section.settings.button_link == blank %} is-disabled{% endif %}"
+            href="{{ btn_href }}"
+            {% if section.settings.button_new_tab and section.settings.button_link != blank %} target="_blank" rel="noopener"{% endif %}
+            {% if section.settings.button_link == blank %} aria-disabled="true"{% endif %}
+          >{{ section.settings.button_label }}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .section--page-width {
+    &.az-media-with-text-hero {
+      grid-template-areas: 'margin-left media margin-right' 'margin-left content margin-right';
+
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: var(--full-page-grid-margin)
+          calc((var(--full-page-grid-central-column-width) / 12) * 7)
+          calc((var(--full-page-grid-central-column-width) / 12) * 5) var(--full-page-grid-margin);
+
+        grid-template-areas: 'margin-left media content margin-right';
+      }
+    }
+
+    &.az-media-with-text-hero.az-media-with-text-hero--media-right {
+      @media screen and (min-width: 750px) {
+        --az-grid-columns: var(--full-page-grid-margin)
+          calc((var(--full-page-grid-central-column-width) / 12) * 5)
+          calc((var(--full-page-grid-central-column-width) / 12) * 7) var(--full-page-grid-margin);
+
+        grid-template-areas: 'margin-left content media margin-right';
+      }
+    }
+  }
+
+  .section--full-width {
+    &.az-media-with-text-hero.az-media-with-text-hero--media-right {
+      @media screen and (min-width: 750px) {
+        /* Give content a bit more room while keeping image prominent */
+        --az-grid-columns: 3fr 3.5fr;
+        grid-template-areas: 'content media';
+      }
+    }
+  }
+
+  .az-media-with-text-hero {
+    --az-grid-columns: var(--full-page-grid-with-margins);
+    grid-template-columns: var(--az-grid-columns);
+    grid-template-areas: 'media media media' 'content content content';
+    gap: 0; /* tighten outer spacing to match design */
+
+    @media screen and (min-width: 750px) {
+      /* desktop proportion: image ~60%, text ~40% */
+      --az-grid-columns: 3.6fr 2.4fr;
+      grid-template-areas: 'media content';
+    }
+
+    .media-block { grid-area: media; }
+    .az-media-with-text-hero__content { grid-area: content; }
+
+    .az-media-with-text-hero__content > .az-media-with-text-hero__inner {
+      padding-inline: var(--page-margin);
+      padding-block: calc(2 * var(--page-margin));
+
+      @media screen and (min-width: 750px) {
+        /* precise space between text column and image */
+        padding-block: var(--page-margin);
+        padding-inline: 88px;
+      }
+    }
+
+    &.section--page-width .az-media-with-text-hero__content > .az-media-with-text-hero__inner {
+      padding-inline: 0;
+
+      @media screen and (min-width: 750px) { padding-inline-start: 80px; }
+    }
+
+    &.section--page-width.az-media-with-text-hero--media-right .az-media-with-text-hero__content > .az-media-with-text-hero__inner {
+      padding-inline-end: 80px;
+      padding-inline-start: 0;
+    }
+  }
+
+  /* Pixel-perfect typography & spacing */
+  .az-hero-kicker {
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin: 0 0 16px;
+    opacity: .8;
+  }
+
+  .az-hero-heading {
+    margin: 0 0 24px;
+    font-size: clamp(34px, 4.6vw, 60px);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: currentColor;
+  }
+
+  .az-hero-richtext {
+    max-width: 75ch;
+    margin-bottom: 32px;
+    font-size: clamp(16px, 1.2vw, 18px);
+    line-height: 1.85;
+  }
+
+  .az-hero-btn {
+    display: inline-block;
+    padding: 18px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    background: var(--az-btn-bg);
+    color: var(--az-btn-text);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.04) inset;
+  }
+  .az-hero-btn:hover {
+    filter: brightness(.94);
+    transform: translateY(-1px);
+  }
+  .az-hero-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0,0,0,.08), 0 0 0 4px color-mix(in srgb, var(--az-btn-bg) 65%, #ffffff);
+  }
+  .az-hero-btn.is-disabled {
+    pointer-events: none;
+    opacity: .6;
+  }
+
+  .az-media-with-text-hero__image { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .az-media-with-text-hero__image-wrapper { height: var(--media-height); max-height: var(--media-height); }
+  @media screen and (min-width: 990px) {
+    .az-media-with-text-hero__image-wrapper { min-height: 520px; }
+  }
+
+  /* Push image closer to the right edge when media is on the right */
+  .section--full-width.az-media-with-text-hero.az-media-with-text-hero--media-right {
+    .az-media-with-text-hero__image { object-position: right center; }
+    .az-media-with-text-hero__image-wrapper { margin-right: 0; }
+  }
+  @media (max-width: 749px) { .az-media-with-text-hero__image-wrapper { height: var(--media-height-mobile); max-height: var(--media-height-mobile); } }
+
+  /* Vertical alignment helpers */
+  .az-media-with-text-hero__content.az-align-center { align-self: center; }
+  .az-media-with-text-hero__content.az-align-start { align-self: start; }
+  .az-media-with-text-hero__content.az-align-end { align-self: end; }
+
+  /* Mobile order control */
+  @media (max-width: 749px) {
+    .az-mobile-order-media-first { order: 0; }
+    .az-mobile-order-content-first { order: -1; }
+  }
+
+  .az-media-with-text-hero[data-shopify-visual-preview] { --hero-min-height: 500px; min-height: 500px; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AZ • Media with text (Hero)",
+  "disabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "select", "id": "media_position", "label": "Media position", "options": [
+      {"value": "left", "label": "Left"}, {"value": "right", "label": "Right"}
+    ], "default": "right" },
+    { "type": "select", "id": "section_width", "label": "Section width", "options": [
+      {"value": "page-width", "label": "Page"}, {"value": "full-width", "label": "Full"}
+    ], "default": "full-width" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme-3" },
+
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "kicker", "label": "Kicker (small label)", "default": "NIEUWE KLEUREN" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Onze grootste Hvid restock tot nu toe!" },
+    { "type": "select", "id": "heading_tag", "label": "Heading tag", "options": [
+      {"value": "h1", "label": "H1"}, {"value": "h2", "label": "H2"}, {"value": "h3", "label": "H3"}
+    ], "default": "h1" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Precis op tijd voor het winterseizoen introduceren we met de trots de nieuwste Hvid artikelen — waaronder de langverwachte Happy Booties en een reeks prachtige nieuwe kleuren...</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "BEKIJK HIER DE COLLECTIE" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "checkbox", "id": "button_new_tab", "label": "Open in new tab" },
+    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#a8c9ad" },
+    { "type": "color", "id": "button_text", "label": "Button text color", "default": "#1a1a1a" },
+    { "type": "select", "id": "vertical_align", "label": "Content vertical align", "options": [
+      {"value": "start", "label": "Top"}, {"value": "center", "label": "Middle"}, {"value": "end", "label": "Bottom"}
+    ], "default": "center" },
+    { "type": "select", "id": "mobile_order", "label": "Mobile content order", "options": [
+      {"value": "media-first", "label": "Image first"}, {"value": "content-first", "label": "Text first"}
+    ], "default": "content-first" },
+
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding-block-start", "label": "Top", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end", "label": "Bottom", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 }
+  ],
+  "presets": [
+    {
+      "name": "AZ • Media with text (Hero)",
+      "category": "Storytelling"
+    }
+  ]
+}
+{% endschema %}
+
+

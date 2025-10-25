@@ -1,0 +1,63 @@
+{% schema %}
+{
+  "name": "am-disana-merino-wollen-deken",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "Main Image"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge Text",
+      "default": "NIEUWE KLEUREN"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "Disana Merino Wollen Deken"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Onze geliefde merinowollen dekens van Disana zijn er nu in drie nieuwe kleuren: Sage, Lilac en Indigo. Deze tijdloze kleuren brengen zowel rust als karakter en maken de dekens de perfecte aanvulling op de alledaagse momenten van je kleintje — van dutjes tot knusse knuffels op de bank. Gemaakt van de zachtste merinowol, zijn deze dekens ademend, natuurlijk temperatuurregulerend en ongelooflijk zacht voor de gevoelige huid. Een echte essential die meegroeit met je kindje en met de tijd alleen maar zachter wordt. Deze tinten zullen ongetwijfeld snel uitverkocht zijn — mis je kans niet en shop ze nu:"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "SEE HERE"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    }
+  ]
+}
+{% endschema %}
+
+<div style="display: flex; align-items: center; justify-content: center; gap: 60px; padding: 60px 0; background: #fff;">
+  <div style="flex: 1; display: flex; justify-content: center; align-items: center; background: #dedede; min-height: 700px;">
+    {% if section.settings.main_image != blank %}
+      <img src="{{ section.settings.main_image | img_url: '800x' }}" alt="{{ section.settings.headline }}" style="max-width: 80%; max-height: 600px; object-fit: contain;" />
+    {% else %}
+      <div style="width: 80%; height: 600px; background: #ccc;"></div>
+    {% endif %}
+  </div>
+  <div style="flex: 1; max-width: 700px;">
+    <div style="font-size: 18px; letter-spacing: 2px; font-weight: 600; color: #6d4c41; margin-bottom: 18px;">{{ section.settings.badge_text }}</div>
+    <div style="font-size: 56px; font-weight: 500; color: #6d4c41; margin-bottom: 24px; line-height: 1.1;">{{ section.settings.headline }}</div>
+    <div style="font-size: 20px; color: #6d4c41; margin-bottom: 36px; line-height: 1.5;">{{ section.settings.description }}</div>
+    <div>
+      {% if section.settings.button_link != blank %}
+        <a href="{{ section.settings.button_link }}" style="display: inline-block; background: #b7cbb2; color: #fff; font-size: 20px; font-weight: 500; padding: 18px 70px; border-radius: 2px; text-decoration: none; letter-spacing: 2px; text-align: center; transition: background 0.2s;">{{ section.settings.button_text }}</a>
+      {% else %}
+        <span style="display: inline-block; background: #b7cbb2; color: #fff; font-size: 20px; font-weight: 500; padding: 18px 70px; border-radius: 2px; letter-spacing: 2px; text-align: center;">{{ section.settings.button_text }}</span>
+      {% endif %}
+    </div>
+  </div>
+</div>

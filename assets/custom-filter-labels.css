@@ -1,0 +1,228 @@
+/* Custom Filter Labels - Zoenvoorgust Style */
+/* Overrides the default Shopify filter removal buttons to match the sidebar design */
+
+/* Main container for active filter tags - positioned in sidebar */
+.facets-remove {
+  display: flex !important;
+  align-items: flex-start;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 0;
+  background: transparent;
+  border: none;
+  margin: 0 0 16px 0;
+  min-height: auto;
+  width: 100%;
+}
+
+/* Container for individual filter pills */
+.facets-remove__pills-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+/* Individual filter pill styling - sidebar style */
+.facets-remove__pill {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #F5F5F5;
+  border: 1px solid #E0E0E0;
+  border-radius: 16px;
+  color: #6E4E45;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  min-height: 28px;
+  box-shadow: none;
+  margin: 0;
+}
+
+.facets-remove__pill:hover {
+  background: #6E4E45;
+  color: #FFFFFF;
+  border-color: #6E4E45;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(110, 78, 69, 0.2);
+}
+
+/* Clear all button styling - sidebar style */
+.facets__clear-all-link {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #F5F5F5;
+  border: 1px solid #E0E0E0;
+  border-radius: 16px;
+  color: #6E4E45;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  min-height: 28px;
+  box-shadow: none;
+  margin: 0;
+  width: fit-content;
+}
+
+.facets__clear-all-link:hover {
+  background: #6E4E45;
+  color: #FFFFFF;
+  border-color: #6E4E45;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(110, 78, 69, 0.2);
+}
+
+/* Close icon styling - smaller for sidebar */
+.facets-remove__pill .svg-wrapper {
+  width: 10px;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.facets-remove__pill .svg-wrapper svg {
+  width: 10px;
+  height: 10px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Swatch styling within pills */
+.facets-remove__pill .swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid #E0D5D2;
+  flex-shrink: 0;
+}
+
+/* Price range styling */
+.facets-remove__pill:has([data-filter-type="price_range"]) {
+  font-weight: 600;
+}
+
+/* Sidebar positioning and layout */
+.facets--vertical .facets-remove {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  margin: 0 0 16px 0;
+  background: transparent;
+  border: none;
+}
+
+/* Ensure filter pills appear in sidebar */
+.facets--vertical .facets-remove:has(facet-remove-component) {
+  display: flex !important;
+  margin-block-start: 0;
+  margin-block-end: 16px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .facets-remove {
+    padding: 0;
+    gap: 6px;
+  }
+  
+  .facets-remove__pill,
+  .facets__clear-all-link {
+    padding: 6px 10px;
+    font-size: 11px;
+    min-height: 28px;
+  }
+}
+
+/* Ensure the filter removal area is always visible when there are active filters */
+.facets-remove:has(facet-remove-component) {
+  display: flex !important;
+  margin-block-start: 0;
+  margin-block-end: 0;
+}
+
+/* Hide default small pills on desktop when we have our custom styling */
+@media screen and (min-width: 750px) {
+  .facets--horizontal .facets-remove--mobile-and-vertical {
+    display: flex !important;
+  }
+  
+  .facets--horizontal .facets-remove {
+    display: flex !important;
+  }
+}
+
+/* Product count styling to match the design */
+.products-count-wrapper {
+  margin-left: auto;
+  font-size: 14px;
+  color: #6E4E45;
+  font-weight: 500;
+}
+
+/* Top bar styling to match Zoenvoorgust design */
+.facets-controls-wrapper {
+  border: 1px solid #E0D5D2;
+  background: #FFFFFF;
+  padding: 16px 24px;
+  margin-bottom: 0;
+}
+
+.facets--filters-title {
+  color: #6E4E45;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Ensure proper spacing between filter controls and active filters */
+.facets-controls-wrapper + .facets-remove {
+  margin-top: 0;
+}
+
+/* Focus states for accessibility */
+.facets-remove__pill:focus,
+.facets__clear-all-link:focus {
+  outline: 2px solid #6E4E45;
+  outline-offset: 2px;
+}
+
+/* Animation for adding/removing filters */
+@keyframes filterSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.facets-remove__pill {
+  animation: filterSlideIn 0.2s ease-out;
+}
+
+/* Loading state */
+.facets-remove.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Ensure the filter area takes full width */
+.facets-remove {
+  width: 100%;
+  max-width: 100%;
+}

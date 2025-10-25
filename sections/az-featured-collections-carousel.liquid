@@ -1,0 +1,445 @@
+{% comment %}
+  AZ Featured Collections Carousel Section
+  Replicates the "Uitgelichte Collecties" tabs + carousel behavior
+  All classes prefixed with AZ-
+{% endcomment %}
+
+{%- liquid
+  assign az_collection_1 = collections[section.settings.collection_1]
+  assign az_collection_2 = collections[section.settings.collection_2]
+  assign az_active_collection = az_collection_1
+  if az_collection_1 == blank and az_collection_2 != blank
+    assign az_active_collection = az_collection_2
+  endif
+
+  assign az_bg = section.settings.bg_color | default: '#ffffff'
+  assign az_heading = section.settings.heading_text | default: 'UITGELICHTE COLLECTIES'
+  assign az_title_align = section.settings.title_align | default: 'center'
+
+  assign az_cards_desktop = section.settings.cards_desktop | default: 4
+  assign az_cards_tablet = section.settings.cards_tablet | default: 3
+  assign az_cards_mobile = section.settings.cards_mobile | default: 2
+  assign az_card_gap = section.settings.card_gap | default: 20
+  assign az_image_height = section.settings.image_height | default: 320
+  assign az_card_radius = section.settings.card_radius | default: 0
+  assign az_card_shadow = section.settings.card_shadow
+
+  assign az_btn_radius = section.settings.btn_radius | default: 24
+  assign az_btn_padding_y = section.settings.btn_padding_y | default: 10
+  assign az_btn_padding_x = section.settings.btn_padding_x | default: 20
+  assign az_btn_active_bg = section.settings.btn_active_bg | default: '#111111'
+  assign az_btn_active_text = section.settings.btn_active_text | default: '#ffffff'
+  assign az_btn_inactive_bg = section.settings.btn_inactive_bg | default: '#ffffff'
+  assign az_btn_inactive_text = section.settings.btn_inactive_text | default: '#111111'
+  assign az_btn_inactive_border = section.settings.btn_inactive_border | default: '#e5e5e5'
+
+  assign az_show_arrows = section.settings.show_navigation_arrows | default: true
+
+  assign az_hover_cycle = section.settings.image_hover_cycle | default: true
+  assign az_cycle_interval = section.settings.image_cycle_interval | default: 3000
+  assign az_cycle_max_images = section.settings.image_cycle_max | default: 3
+  assign az_progress_style = section.settings.progress_style | default: 'dots'
+  assign az_progress_active = section.settings.progress_active_color | default: '#111111'
+  assign az_progress_inactive = section.settings.progress_inactive_color | default: '#d9d9d9'
+-%}
+
+<div class="AZ-FeaturedCollections" data-section-id="{{ section.id }}" style="--az-bg: {{ az_bg }}; --az-card-gap: {{ az_card_gap }}px; --az-cards-desktop: {{ az_cards_desktop }}; --az-cards-tablet: {{ az_cards_tablet }}; --az-cards-mobile: {{ az_cards_mobile }}; --az-image-height: {{ az_image_height }}px; --az-card-radius: {{ az_card_radius }}px; --az-btn-radius: {{ az_btn_radius }}px; --az-btn-py: {{ az_btn_padding_y }}px; --az-btn-px: {{ az_btn_padding_x }}px; --az-btn-active-bg: {{ az_btn_active_bg }}; --az-btn-active-text: {{ az_btn_active_text }}; --az-btn-inactive-bg: {{ az_btn_inactive_bg }}; --az-btn-inactive-text: {{ az_btn_inactive_text }}; --az-btn-inactive-border: {{ az_btn_inactive_border }}; --az-progress-active: {{ az_progress_active }}; --az-progress-inactive: {{ az_progress_inactive }};" data-az-progress-style="{{ az_progress_style }}" data-az-hover-cycle="{{ az_hover_cycle }}" data-az-interval="{{ az_cycle_interval }}" data-az-max-images="{{ az_cycle_max_images }}" data-az-show-arrows="{{ az_show_arrows }}" data-az-align="{{ az_title_align }}">
+  <div class="AZ-Container">
+    <h2 class="AZ-Heading">{{ az_heading }}</h2>
+
+    <div class="AZ-Tabs" role="tablist" aria-label="Featured collections tabs">
+      <button class="AZ-Tab AZ-Tab--active" role="tab" aria-selected="true" data-az-target="collection_1">ONZE FAVORIETEN</button>
+      <button class="AZ-Tab" role="tab" aria-selected="false" data-az-target="collection_2">NEW IN</button>
+    </div>
+
+    <div class="AZ-Carousel">
+      {% if az_show_arrows %}
+        <button class="AZ-Arrow AZ-Arrow--left" aria-label="Vorige" type="button">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      {% endif %}
+
+      <div class="AZ-Viewport">
+        <div class="AZ-Track" data-az-track="collection_1" style="display:flex;">
+          {% if az_collection_1 != blank %}
+            {% for product in az_collection_1.products limit: 30 %}
+              <div class="AZ-Card" data-az-product-id="{{ product.id }}">
+                <a class="AZ-ImageWrap" href="{{ product.url }}" aria-label="{{ product.title }}">
+                  {% assign az_limit = az_cycle_max_images | at_most: 5 %}
+                  {% if product.images.size > 0 %}
+                    {% for image in product.images limit: az_limit %}
+                      <img class="AZ-Image {% if forloop.first %}AZ-Image--active{% endif %}" src="{{ image | image_url: width: 600 }}" alt="{{ image.alt | default: product.title }}" loading="lazy" width="600" height="600">
+                    {% endfor %}
+                  {% else %}
+                    <img class="AZ-Image AZ-Image--active" src="{{ 'no-image.svg' | asset_url }}" alt="{{ product.title }}" loading="lazy" width="600" height="600">
+                  {% endif %}
+                  <div class="AZ-Progress" aria-hidden="true"></div>
+                </a>
+                <div class="AZ-Info">
+                  <a class="AZ-Title" href="{{ product.url }}">{{ product.title }}</a>
+                  <div class="AZ-Price">
+                    {% if product.compare_at_price_max > product.price %}
+                      <span class="AZ-PriceCompare">{{ product.compare_at_price_max | money }}</span>
+                    {% endif %}
+                    <span class="AZ-PriceNow">{{ product.price | money }}</span>
+                  </div>
+                  {% if product.available == false %}
+                    <div class="AZ-Avail">Uitverkocht</div>
+                  {% elsif product.variants.size > 1 %}
+                    <div class="AZ-Avail">{{ product.variants.size }} varianten beschikbaar</div>
+                  {% else %}
+                    <div class="AZ-Avail">Op voorraad</div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            {% for i in (1..8) %}
+              <div class="AZ-Card AZ-Card--placeholder">
+                <div class="AZ-ImageWrap"></div>
+                <div class="AZ-Info">
+                  <div class="AZ-Title">Voorbeeld product</div>
+                  <div class="AZ-Price"><span class="AZ-PriceNow">€29,00</span></div>
+                  <div class="AZ-Avail">Voorraadstatus</div>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <div class="AZ-Track" data-az-track="collection_2" style="display:none;">
+          {% if az_collection_2 != blank %}
+            {% for product in az_collection_2.products limit: 30 %}
+              <div class="AZ-Card" data-az-product-id="{{ product.id }}">
+                <a class="AZ-ImageWrap" href="{{ product.url }}" aria-label="{{ product.title }}">
+                  {% assign az_limit = az_cycle_max_images | at_most: 5 %}
+                  {% if product.images.size > 0 %}
+                    {% for image in product.images limit: az_limit %}
+                      <img class="AZ-Image {% if forloop.first %}AZ-Image--active{% endif %}" src="{{ image | image_url: width: 600 }}" alt="{{ image.alt | default: product.title }}" loading="lazy" width="600" height="600">
+                    {% endfor %}
+                  {% else %}
+                    <img class="AZ-Image AZ-Image--active" src="{{ 'no-image.svg' | asset_url }}" alt="{{ product.title }}" loading="lazy" width="600" height="600">
+                  {% endif %}
+                  <div class="AZ-Progress" aria-hidden="true"></div>
+                </a>
+                <div class="AZ-Info">
+                  <a class="AZ-Title" href="{{ product.url }}">{{ product.title }}</a>
+                  <div class="AZ-Price">
+                    {% if product.compare_at_price_max > product.price %}
+                      <span class="AZ-PriceCompare">{{ product.compare_at_price_max | money }}</span>
+                    {% endif %}
+                    <span class="AZ-PriceNow">{{ product.price | money }}</span>
+                  </div>
+                  {% if product.available == false %}
+                    <div class="AZ-Avail">Uitverkocht</div>
+                  {% elsif product.variants.size > 1 %}
+                    <div class="AZ-Avail">{{ product.variants.size }} varianten beschikbaar</div>
+                  {% else %}
+                    <div class="AZ-Avail">Op voorraad</div>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      {% if az_show_arrows %}
+        <button class="AZ-Arrow AZ-Arrow--right" aria-label="Volgende" type="button">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .AZ-FeaturedCollections {
+    background: var(--az-bg);
+    padding: 56px 0;
+  }
+  .AZ-Container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .AZ-Heading {
+    margin: 0 0 28px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-align: var(--az-align);
+    color: #111;
+  }
+  .AZ-Tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .AZ-Tab {
+    background: var(--az-btn-inactive-bg);
+    color: var(--az-btn-inactive-text);
+    border: 1px solid var(--az-btn-inactive-border);
+    border-radius: var(--az-btn-radius);
+    padding: var(--az-btn-py) var(--az-btn-px);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+  }
+  .AZ-Tab:hover { filter: brightness(0.95); }
+  .AZ-Tab--active {
+    background: var(--az-btn-active-bg);
+    color: var(--az-btn-active-text);
+    border-color: var(--az-btn-active-bg);
+  }
+
+  .AZ-Carousel { position: relative; display: flex; align-items: center; gap: 12px; }
+  .AZ-Arrow { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #f1f1f1; color: #333; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s ease; flex: 0 0 auto; }
+  .AZ-Arrow:hover { background: #e5e5e5; }
+  .AZ-Arrow[disabled] { opacity: .4; cursor: not-allowed; }
+
+  .AZ-Viewport { overflow: hidden; width: 100%; }
+  .AZ-Track { display: flex; gap: var(--az-card-gap); transition: transform .45s ease; will-change: transform; }
+
+  .AZ-Card { flex: 0 0 calc((100% / var(--az-cards-desktop)) - (var(--az-card-gap) * (var(--az-cards-desktop) - 1) / var(--az-cards-desktop))); background: #fff; border-radius: var(--az-card-radius); overflow: hidden; box-shadow: {% if az_card_shadow %}0 2px 10px rgba(0,0,0,.06){% else %}none{% endif %}; display: flex; flex-direction: column; }
+
+  .AZ-ImageWrap { position: relative; display: block; height: var(--az-image-height); background: #f7f7f7; overflow: hidden; }
+  .AZ-Image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; }
+  .AZ-Image--active { opacity: 1; }
+
+  .AZ-Progress { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+  /* dots style */
+  .AZ-FeaturedCollections[data-az-progress-style="dots"] .AZ-Progress span { width: 6px; height: 6px; border-radius: 50%; background: var(--az-progress-inactive); display: inline-block; opacity: .8; }
+  .AZ-FeaturedCollections[data-az-progress-style="dots"] .AZ-Progress span.is-active { background: var(--az-progress-active); opacity: 1; }
+  /* bars style */
+  .AZ-FeaturedCollections[data-az-progress-style="bars"] .AZ-Progress span { width: 24px; height: 3px; border-radius: 2px; background: var(--az-progress-inactive); display: inline-block; opacity: .8; overflow: hidden; }
+  .AZ-FeaturedCollections[data-az-progress-style="bars"] .AZ-Progress span i { display:block; height:100%; width:0%; background: var(--az-progress-active); transition: width .12s linear; }
+  .AZ-FeaturedCollections[data-az-progress-style="bars"] .AZ-Progress span.is-active i { width:100%; }
+
+  .AZ-Info { padding: 14px 0; display: flex; flex-direction: column; gap: 6px; }
+  .AZ-Title { color: #111; text-decoration: none; font-size: 14px; text-transform: uppercase; letter-spacing: .2px; }
+  .AZ-Price { display:flex; align-items: center; gap: 8px; }
+  .AZ-PriceCompare { color:#999; text-decoration: line-through; font-size: 13px; }
+  .AZ-PriceNow { color:#111; font-weight: 600; font-size: 16px; }
+  .AZ-Avail { color:#666; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+
+  @media (max-width: 1024px) {
+    .AZ-Card { flex: 0 0 calc((100% / var(--az-cards-tablet)) - (var(--az-card-gap) * (var(--az-cards-tablet) - 1) / var(--az-cards-tablet))); }
+  }
+  @media (max-width: 768px) {
+    .AZ-FeaturedCollections { padding: 40px 0; }
+    .AZ-Card { flex: 0 0 calc((100% / var(--az-cards-mobile)) - (var(--az-card-gap) * (var(--az-cards-mobile) - 1) / var(--az-cards-mobile))); }
+  }
+  @media (max-width: 480px) {
+    .AZ-Container { padding: 0 15px; }
+    .AZ-Card { flex: 0 0 calc(100% - var(--az-card-gap)); }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const root = document.querySelector('[data-section-id="{{ section.id }}"]');
+    if (!root) return;
+
+    const showArrows = root.dataset.azShowArrows === 'true';
+    const hoverCycle = root.dataset.azHoverCycle === 'true';
+    const intervalMs = parseInt(root.dataset.azInterval || '3000', 10);
+    const maxImages = parseInt(root.dataset.azMaxImages || '3', 10);
+
+    const tabs = root.querySelectorAll('.AZ-Tab');
+    const tracks = root.querySelectorAll('.AZ-Track');
+    const viewport = root.querySelector('.AZ-Viewport');
+    const leftArrow = root.querySelector('.AZ-Arrow--left');
+    const rightArrow = root.querySelector('.AZ-Arrow--right');
+
+    // Tabs
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(b => b.classList.remove('AZ-Tab--active'));
+        btn.classList.add('AZ-Tab--active');
+        const target = btn.getAttribute('data-az-target');
+        tracks.forEach(t => {
+          const show = t.getAttribute('data-az-track') === target;
+          t.style.display = show ? 'flex' : 'none';
+          if (show) currentOffset = 0;
+        });
+        updatePosition();
+      });
+    });
+
+    // Carousel
+    let currentOffset = 0;
+    function itemsPerView() {
+      const w = window.innerWidth;
+      if (w <= 480) return parseInt(getComputedStyle(root).getPropertyValue('--az-cards-mobile'));
+      if (w <= 1024) return parseInt(getComputedStyle(root).getPropertyValue('--az-cards-tablet'));
+      return parseInt(getComputedStyle(root).getPropertyValue('--az-cards-desktop'));
+    }
+    function activeTrack() {
+      return root.querySelector('.AZ-Track[style*="display:flex"]');
+    }
+    function updatePosition() {
+      const track = activeTrack();
+      if (!track) return;
+      const gap = parseInt(getComputedStyle(track).gap || '0', 10);
+      const card = track.querySelector('.AZ-Card');
+      if (!card) return;
+      const cardWidth = card.getBoundingClientRect().width + gap;
+      const translate = -currentOffset * cardWidth;
+      track.style.transform = `translateX(${translate}px)`;
+      updateArrowState();
+    }
+    function updateArrowState() {
+      if (!showArrows) return;
+      const track = activeTrack();
+      if (!track) return;
+      const total = track.children.length;
+      const view = itemsPerView();
+      const max = Math.max(0, total - view);
+      if (leftArrow) leftArrow.disabled = currentOffset <= 0;
+      if (rightArrow) rightArrow.disabled = currentOffset >= max;
+    }
+    function scrollLeft() {
+      if (currentOffset > 0) { currentOffset--; updatePosition(); }
+    }
+    function scrollRight() {
+      const track = activeTrack();
+      if (!track) return;
+      const total = track.children.length;
+      const view = itemsPerView();
+      const max = Math.max(0, total - view);
+      if (currentOffset < max) { currentOffset++; updatePosition(); }
+    }
+    if (leftArrow) leftArrow.addEventListener('click', scrollLeft);
+    if (rightArrow) rightArrow.addEventListener('click', scrollRight);
+    window.addEventListener('resize', () => { currentOffset = 0; updatePosition(); });
+
+    // Hover image cycling
+    if (hoverCycle) {
+      root.querySelectorAll('.AZ-Card').forEach(card => {
+        const images = Array.from(card.querySelectorAll('.AZ-Image')).slice(0, maxImages);
+        const progress = card.querySelector('.AZ-Progress');
+        if (!images.length) return;
+
+        // Build progress UI
+        progress.innerHTML = '';
+        const count = Math.max(1, images.length);
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('span');
+          if (root.dataset.azProgressStyle === 'bars') {
+            const fill = document.createElement('i');
+            dot.appendChild(fill);
+          }
+          progress.appendChild(dot);
+        }
+        const dots = progress.querySelectorAll('span');
+
+        let idx = 0; let timer = null; let barTimer = null;
+        function setActive(newIndex) {
+          images[idx]?.classList.remove('AZ-Image--active');
+          images[newIndex]?.classList.add('AZ-Image--active');
+          dots.forEach(d => d.classList.remove('is-active'));
+          const activeDot = dots[newIndex];
+          if (activeDot) {
+            activeDot.classList.add('is-active');
+            const fill = activeDot.querySelector('i');
+            if (fill) fill.style.width = '0%';
+          }
+          idx = newIndex;
+        }
+        function startBars() {
+          if (root.dataset.azProgressStyle !== 'bars') return;
+          clearInterval(barTimer);
+          const activeDot = dots[idx];
+          const fill = activeDot?.querySelector('i');
+          let p = 0;
+          barTimer = setInterval(() => {
+            p += 100 / Math.max(1, intervalMs / 120);
+            if (fill) fill.style.width = Math.min(100, p) + '%';
+            if (p >= 100) { clearInterval(barTimer); }
+          }, 120);
+        }
+
+        card.addEventListener('mouseenter', () => {
+          if (images.length <= 1) {
+            dots[0]?.classList.add('is-active');
+            return;
+          }
+          setActive(0);
+          startBars();
+          clearInterval(timer);
+          timer = setInterval(() => {
+            const next = (idx + 1) % images.length;
+            setActive(next);
+            startBars();
+          }, intervalMs);
+        });
+        card.addEventListener('mouseleave', () => {
+          clearInterval(timer); clearInterval(barTimer);
+          setActive(0);
+          const activeDot = dots[0];
+          const fill = activeDot?.querySelector('i');
+          if (fill) fill.style.width = '0%';
+        });
+      });
+    }
+
+    // Init
+    updatePosition();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "AZ Featured Collections Carousel",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "text", "id": "heading_text", "label": "Heading", "default": "UITGELICHTE COLLECTIES" },
+    { "type": "collection", "id": "collection_1", "label": "Collection 1 (ONZE FAVORIETEN)" },
+    { "type": "collection", "id": "collection_2", "label": "Collection 2 (NEW IN)" },
+
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#ffffff" },
+    { "type": "select", "id": "title_align", "label": "Title alignment", "default": "center", "options": [
+      {"value":"left","label":"Left"}, {"value":"center","label":"Center"}, {"value":"right","label":"Right"}
+    ]},
+
+    { "type": "header", "content": "Buttons" },
+    { "type": "color", "id": "btn_active_bg", "label": "Button active bg", "default": "#111111" },
+    { "type": "color", "id": "btn_active_text", "label": "Button active text", "default": "#ffffff" },
+    { "type": "color", "id": "btn_inactive_bg", "label": "Button inactive bg", "default": "#ffffff" },
+    { "type": "color", "id": "btn_inactive_text", "label": "Button inactive text", "default": "#111111" },
+    { "type": "color", "id": "btn_inactive_border", "label": "Button inactive border", "default": "#e5e5e5" },
+    { "type": "range", "id": "btn_radius", "label": "Button radius (px)", "min": 0, "max": 36, "step": 2, "default": 24 },
+    { "type": "range", "id": "btn_padding_y", "label": "Button padding Y (px)", "min": 6, "max": 20, "step": 1, "default": 10 },
+    { "type": "range", "id": "btn_padding_x", "label": "Button padding X (px)", "min": 10, "max": 36, "step": 2, "default": 20 },
+
+    { "type": "header", "content": "Cards" },
+    { "type": "range", "id": "card_radius", "label": "Card radius (px)", "min": 0, "max": 24, "step": 1, "default": 0 },
+    { "type": "checkbox", "id": "card_shadow", "label": "Enable card shadow", "default": false },
+
+    { "type": "header", "content": "Carousel" },
+    { "type": "range", "id": "cards_desktop", "label": "Items per row (desktop)", "min": 1, "max": 6, "step": 1, "default": 4 },
+    { "type": "range", "id": "cards_tablet", "label": "Items per row (tablet)", "min": 1, "max": 4, "step": 1, "default": 3 },
+    { "type": "range", "id": "cards_mobile", "label": "Items per row (mobile)", "min": 1, "max": 2, "step": 1, "default": 2 },
+    { "type": "checkbox", "id": "show_navigation_arrows", "label": "Show arrows", "default": true },
+    { "type": "range", "id": "card_gap", "label": "Gap between cards (px)", "min": 8, "max": 40, "step": 2, "default": 20 },
+    { "type": "range", "id": "image_height", "label": "Image height (px)", "min": 200, "max": 520, "step": 10, "default": 320 },
+
+    { "type": "header", "content": "Image hover cycling" },
+    { "type": "checkbox", "id": "image_hover_cycle", "label": "Enable hover image cycling", "default": true },
+    { "type": "range", "id": "image_cycle_interval", "label": "Cycle interval (ms)", "min": 1000, "max": 8000, "step": 250, "default": 3000 },
+    { "type": "range", "id": "image_cycle_max", "label": "Max images", "min": 1, "max": 5, "step": 1, "default": 3 },
+    { "type": "select", "id": "progress_style", "label": "Progress style", "default": "dots", "options": [
+      {"value":"dots","label":"Dots"}, {"value":"bars","label":"Bars"}
+    ]},
+    { "type": "color", "id": "progress_active_color", "label": "Progress active color", "default": "#111111" },
+    { "type": "color", "id": "progress_inactive_color", "label": "Progress inactive color", "default": "#d9d9d9" }
+  ],
+  "presets": [ { "name": "AZ Featured Collections Carousel" } ]
+}
+{% endschema %}

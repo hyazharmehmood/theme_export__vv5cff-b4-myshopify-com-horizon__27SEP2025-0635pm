@@ -1,0 +1,230 @@
+{%- doc -%}
+  List filter for Zoen collection page (Age, Color, Brand, Material, etc.)
+{%- enddoc -%}
+
+{%- liquid
+  assign filter_title = filter.label | upcase
+  assign active_count = filter.active_values.size
+  assign is_open = false
+  
+  if active_count > 0
+    assign is_open = true
+  endif
+-%}
+
+<div class="collection-zoen-filter-section">
+  <details class="collection-zoen-filter-details" {% if is_open %}open{% endif %}>
+    <summary class="collection-zoen-filter-summary">
+      <span class="collection-zoen-filter-title">
+        {{ filter_title }}
+        {% if active_count > 0 %}
+          <span class="collection-zoen-filter-count">({{ active_count }})</span>
+        {% endif %}
+      </span>
+      <svg class="collection-zoen-filter-arrow" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+        <path d="M6 9L2 5h8L6 9z"/>
+      </svg>
+    </summary>
+    
+    <div class="collection-zoen-filter-content">
+      <div class="collection-zoen-filter-options">
+        {% for value in filter.values %}
+          {%- liquid
+            assign is_checked = false
+            for active_value in filter.active_values
+              if active_value.value == value.value
+                assign is_checked = true
+                break
+              endif
+            endfor
+          -%}
+          
+          <label class="collection-zoen-filter-option">
+            <input 
+              type="checkbox" 
+              name="{{ value.param_name }}"
+              value="{{ value.value }}"
+              {% if is_checked %}checked{% endif %}
+              class="collection-zoen-filter-checkbox"
+              data-filter-option
+            >
+            <span class="collection-zoen-filter-checkmark"></span>
+            <span class="collection-zoen-filter-label">{{ value.label }}</span>
+            <span class="collection-zoen-filter-count">({{ value.count }})</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+</div>
+
+{% stylesheet %}
+  .collection-zoen-filter-section {
+    margin-bottom: 24px;
+  }
+
+  .collection-zoen-filter-details {
+    border: 1px solid var(--zoen-border, #E0D5D2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .collection-zoen-filter-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: white;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--zoen-primary, #6E4E45);
+    transition: background 0.2s ease;
+  }
+
+  .collection-zoen-filter-summary:hover {
+    background: var(--zoen-bg, #FAF9F8);
+  }
+
+  .collection-zoen-filter-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .collection-zoen-filter-title {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .collection-zoen-filter-count {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--zoen-text-muted, #666);
+    background: var(--zoen-bg, #FAF9F8);
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  .collection-zoen-filter-arrow {
+    transition: transform 0.2s ease;
+    color: var(--zoen-text-muted, #666);
+  }
+
+  .collection-zoen-filter-details[open] .collection-zoen-filter-arrow {
+    transform: rotate(180deg);
+  }
+
+  .collection-zoen-filter-content {
+    padding: 20px;
+    background: white;
+    border-top: 1px solid var(--zoen-border, #E0D5D2);
+  }
+
+  .collection-zoen-filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .collection-zoen-filter-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: color 0.2s ease;
+  }
+
+  .collection-zoen-filter-option:hover {
+    color: var(--zoen-primary, #6E4E45);
+  }
+
+  .collection-zoen-filter-checkbox {
+    display: none;
+  }
+
+  .collection-zoen-filter-checkmark {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--zoen-border, #E0D5D2);
+    border-radius: 3px;
+    position: relative;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .collection-zoen-filter-checkbox:checked + .collection-zoen-filter-checkmark {
+    background: var(--zoen-primary, #6E4E45);
+    border-color: var(--zoen-primary, #6E4E45);
+  }
+
+  .collection-zoen-filter-checkbox:checked + .collection-zoen-filter-checkmark::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .collection-zoen-filter-label {
+    flex: 1;
+    font-size: 14px;
+    color: var(--zoen-text, #2C2C2C);
+    transition: color 0.2s ease;
+  }
+
+  .collection-zoen-filter-option:hover .collection-zoen-filter-label {
+    color: var(--zoen-primary, #6E4E45);
+  }
+
+  .collection-zoen-filter-option .collection-zoen-filter-count {
+    font-size: 12px;
+    color: var(--zoen-text-muted, #666);
+    background: none;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  /* Swatch filters (for color) */
+  .collection-zoen-filter-option--swatch {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .collection-zoen-filter-option--swatch .collection-zoen-filter-checkmark {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--zoen-border, #E0D5D2);
+    background: var(--filter-swatch-color, #ccc);
+    position: relative;
+  }
+
+  .collection-zoen-filter-option--swatch .collection-zoen-filter-checkbox:checked + .collection-zoen-filter-checkmark {
+    border-color: var(--zoen-primary, #6E4E45);
+    box-shadow: 0 0 0 2px white, 0 0 0 4px var(--zoen-primary, #6E4E45);
+  }
+
+  .collection-zoen-filter-option--swatch .collection-zoen-filter-checkbox:checked + .collection-zoen-filter-checkmark::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .collection-zoen-filter-option--swatch .collection-zoen-filter-label {
+    font-size: 12px;
+    text-align: center;
+  }
+{% endstylesheet %}
